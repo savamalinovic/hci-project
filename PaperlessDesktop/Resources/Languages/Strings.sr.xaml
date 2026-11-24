@@ -39,7 +39,9 @@
     <sys:String x:Key="UploadHeading">Dodaj dokument</sys:String>
     <sys:String x:Key="PickFileButton">Izaberi _fajl…</sys:String>
     <sys:String x:Key="NameLabel">_Naziv</sys:String>
-    <sys:String x:Key="UploadDateLabel">_Datum (GGGG-MM-DD)</sys:String>
+    <sys:String x:Key="UploadDateLabel">_Datum (opcionalno)</sys:String>
+    <sys:String x:Key="UploadDateName">Datum dokumenta (opcionalno)</sys:String>
+    <sys:String x:Key="UploadClearDate">Ukloni datum</sys:String>
     <sys:String x:Key="UploadCorrespondentLabel">_Korespondent</sys:String>
     <sys:String x:Key="UploadTypeLabel">_Tip dokumenta</sys:String>
     <sys:String x:Key="UploadBusyName">Slanje ili obrada dokumenta</sys:String>
@@ -121,7 +123,7 @@
     <sys:String x:Key="UploadNoFile">Nijedan fajl nije izabran</sys:String>
     <sys:String x:Key="UploadPreviousFile">Prethodno poslani dokument</sys:String>
     <sys:String x:Key="UploadReviewMetadata">Pregledajte metapodatke pa pošaljite dokument.</sys:String>
-    <sys:String x:Key="UploadInvalidDate">Unesite datum u formatu GGGG-MM-DD ili dan.mjesec.godina.</sys:String>
+    <sys:String x:Key="UploadFutureDate">Datum dokumenta ne može biti u budućnosti. Izaberite današnji ili raniji datum.</sys:String>
     <sys:String x:Key="UploadSending">Slanje dokumenta…</sys:String>
     <sys:String x:Key="UploadAccepted">Dokument je primljen. Čeka se obrada na serveru…</sys:String>
     <sys:String x:Key="UploadProcessed">Dokument je dodat.</sys:String>

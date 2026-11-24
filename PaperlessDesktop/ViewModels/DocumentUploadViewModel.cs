@@ -1,5 +1,4 @@
 using System.IO;
-using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -19,6 +18,7 @@ internal sealed class DocumentUploadViewModel : ObservableViewModel, IDisposable
     private readonly AsyncCommand checkStatusCommand;
     private string? filePath;
     private string title = string.Empty;
+    private DateTime? createdDate;
     private string statusKey = "UploadChooseFile";
     private bool isBusy;
     private bool isSending;
@@ -52,7 +52,23 @@ internal sealed class DocumentUploadViewModel : ObservableViewModel, IDisposable
     public IReadOnlyList<FilterOption> DocumentTypes { get; }
     public FilterOption? SelectedCorrespondent { get; set; }
     public FilterOption? SelectedDocumentType { get; set; }
-    public string CreatedText { get; set; } = string.Empty;
+    public DateTime? CreatedDate
+    {
+        get => createdDate;
+        set
+        {
+            if (SetProperty(ref createdDate, value))
+            {
+                NotifyPropertyChanged(nameof(HasCreatedDate));
+                if (statusKey == "UploadFutureDate")
+                {
+                    SetStatus(filePath is null ? "UploadChooseFile" : "UploadReviewMetadata");
+                }
+            }
+        }
+    }
+
+    public bool HasCreatedDate => createdDate.HasValue;
 
     public string FileName => filePath is null
         ? LocalizationService.Text(pendingUpload is null ? "UploadNoFile" : "UploadPreviousFile")
@@ -95,17 +111,11 @@ internal sealed class DocumentUploadViewModel : ObservableViewModel, IDisposable
             return;
         }
 
-        DateOnly? created = null;
-        if (!string.IsNullOrWhiteSpace(CreatedText))
+        DateOnly? created = CreatedDate is DateTime date ? DateOnly.FromDateTime(date) : null;
+        if (created > DateOnly.FromDateTime(DateTime.Today))
         {
-            if (!DateOnly.TryParseExact(CreatedText.Trim(), ["yyyy-MM-dd", "d.M.yyyy"], CultureInfo.InvariantCulture,
-                    DateTimeStyles.None, out var parsedDate))
-            {
-                SetStatus("UploadInvalidDate");
-                return;
-            }
-
-            created = parsedDate;
+            SetStatus("UploadFutureDate");
+            return;
         }
 
         var request = new DocumentUploadRequest(path, Title.Trim(), created,

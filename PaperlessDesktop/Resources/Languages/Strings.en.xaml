@@ -39,7 +39,9 @@
     <sys:String x:Key="UploadHeading">Add document</sys:String>
     <sys:String x:Key="PickFileButton">Choose _file…</sys:String>
     <sys:String x:Key="NameLabel">_Name</sys:String>
-    <sys:String x:Key="UploadDateLabel">_Date (YYYY-MM-DD)</sys:String>
+    <sys:String x:Key="UploadDateLabel">_Date (optional)</sys:String>
+    <sys:String x:Key="UploadDateName">Document date (optional)</sys:String>
+    <sys:String x:Key="UploadClearDate">Clear date</sys:String>
     <sys:String x:Key="UploadCorrespondentLabel">_Correspondent</sys:String>
     <sys:String x:Key="UploadTypeLabel">Document _type</sys:String>
     <sys:String x:Key="UploadBusyName">Uploading or processing document</sys:String>
@@ -121,7 +123,7 @@
     <sys:String x:Key="UploadNoFile">No file selected</sys:String>
     <sys:String x:Key="UploadPreviousFile">Previously uploaded document</sys:String>
     <sys:String x:Key="UploadReviewMetadata">Review the metadata before uploading the document.</sys:String>
-    <sys:String x:Key="UploadInvalidDate">Enter a date in YYYY-MM-DD or day.month.year format.</sys:String>
+    <sys:String x:Key="UploadFutureDate">The document date cannot be in the future. Choose today or an earlier date.</sys:String>
     <sys:String x:Key="UploadSending">Uploading document…</sys:String>
     <sys:String x:Key="UploadAccepted">The document was received. Waiting for the server to process it…</sys:String>
     <sys:String x:Key="UploadProcessed">The document was added.</sys:String>

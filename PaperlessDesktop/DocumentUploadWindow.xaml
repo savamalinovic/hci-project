@@ -56,8 +56,15 @@
                     <TextBox x:Name="TitleTextBox" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,13">
-                    <Label Content="{DynamicResource UploadDateLabel}" Target="{Binding ElementName=CreatedTextBox}" />
-                    <TextBox x:Name="CreatedTextBox" Text="{Binding CreatedText, UpdateSourceTrigger=PropertyChanged}" />
+                    <Label Content="{DynamicResource UploadDateLabel}" Target="{Binding ElementName=CreatedPicker}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource UploadClearDate}" Margin="6,0,0,0"
+                                Click="ClearDate_Click" IsEnabled="{Binding HasCreatedDate}" />
+                        <DatePicker x:Name="CreatedPicker" MinHeight="34" SelectedDateFormat="Short"
+                                    SelectedDate="{Binding CreatedDate, Mode=TwoWay}"
+                                    Loaded="CreatedPicker_Loaded" CalendarOpened="CreatedPicker_CalendarOpened"
+                                    AutomationProperties.Name="{DynamicResource UploadDateName}" />
+                    </DockPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Margin="0,0,10,13">

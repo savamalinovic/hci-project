@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
 using Microsoft.Win32;
 using PaperlessDesktop.Services;
 using PaperlessDesktop.ViewModels;
@@ -34,6 +36,25 @@ public partial class DocumentUploadWindow : Window
             viewModel.SelectFile(picker.FileName);
             TitleTextBox.Focus();
         }
+    }
+
+    private void CreatedPicker_Loaded(object sender, RoutedEventArgs e)
+    {
+        CreatedPicker.Language = XmlLanguage.GetLanguage(LocalizationService.Language == "en" ? "en-US" : "sr-Latn-RS");
+        CreatedPicker.DisplayDateEnd = DateTime.Today;
+        if (CreatedPicker.Template.FindName("PART_TextBox", CreatedPicker) is TextBox dateTextBox)
+        {
+            dateTextBox.IsReadOnly = true;
+        }
+    }
+
+    private void CreatedPicker_CalendarOpened(object sender, RoutedEventArgs e) =>
+        CreatedPicker.DisplayDateEnd = DateTime.Today;
+
+    private void ClearDate_Click(object sender, RoutedEventArgs e)
+    {
+        viewModel.CreatedDate = null;
+        CreatedPicker.Focus();
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
