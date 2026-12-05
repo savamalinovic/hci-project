@@ -1,3 +1,6 @@
+using System.IO;
+using System.Net;
+using Microsoft.Win32;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Data;
@@ -15,12 +18,14 @@ public partial class MainWindow : Window
     {
         Timeout = TimeSpan.FromSeconds(18),
     };
+    private readonly CancellationTokenSource downloadLifetime = new();
     private readonly PaperlessClient client;
     private readonly DocumentsViewModel viewModel;
 
     public MainWindow()
     {
         InitializeComponent();
+        ThemeService.TrackWindow(this);
         client = new PaperlessClient(httpClient);
         viewModel = new DocumentsViewModel(client);
         DataContext = viewModel;
@@ -45,6 +50,57 @@ public partial class MainWindow : Window
     {
         viewModel.SelectedDocument = null;
         DocumentViews.Focus();
+    }
+
+    private async void DownloadDocument_Click(object sender, RoutedEventArgs e)
+    {
+        if (viewModel.SelectedDocument is not { } document || viewModel.GetActiveConnection() is not { } connection)
+        {
+            return;
+        }
+
+        DownloadDocumentButton.IsEnabled = false;
+        var cancellationToken = downloadLifetime.Token;
+        try
+        {
+            var id = document.Document.Id;
+            using var response = await client.OpenDocumentDownloadAsync(connection.Server, connection.Token, id, cancellationToken);
+            var disposition = response.Content.Headers.ContentDisposition;
+            var fileName = Path.GetFileName((disposition?.FileNameStar ?? disposition?.FileName)?.Trim('"'));
+            var dialog = new SaveFileDialog
+            {
+                Title = LocalizationService.Text("PreviewDownloadButton"),
+                Filter = LocalizationService.Text("PreviewDownloadFilter"),
+                FileName = string.IsNullOrWhiteSpace(fileName) || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                    ? $"document-{id}"
+                    : fileName,
+            };
+            if (dialog.ShowDialog(this) == true)
+            {
+                using var transfer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                transfer.CancelAfter(TimeSpan.FromMinutes(2));
+                await PaperlessClient.SaveDocumentDownloadAsync(response.Content, dialog.FileName, transfer.Token);
+            }
+        }
+        catch (Exception error) when (error is HttpRequestException or IOException or UnauthorizedAccessException
+            or InvalidDataException or OperationCanceledException)
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                var message = error switch
+                {
+                    HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden } => "PreviewAccessDenied",
+                    OperationCanceledException => "PreviewDownloadTimeout",
+                    _ => "PreviewSaveDownloadFailed",
+                };
+                MessageBox.Show(this, LocalizationService.Text(message),
+                    LocalizationService.Text("PreviewDownloadButton"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        finally
+        {
+            DownloadDocumentButton.IsEnabled = true;
+        }
     }
 
     private void PreviewImage_TargetUpdated(object sender, DataTransferEventArgs e)
@@ -82,6 +138,7 @@ public partial class MainWindow : Window
         if (Application.Current is App app)
         {
             var settings = new SettingsWindow(app) { Owner = this };
+            ThemeService.TrackWindow(settings);
             settings.ShowDialog();
         }
     }
@@ -93,6 +150,7 @@ public partial class MainWindow : Window
         var gemini = string.IsNullOrWhiteSpace(apiKey) ? null : new GeminiSearchInterpreter(geminiHttpClient,
             apiKey.Trim(), string.IsNullOrWhiteSpace(model) ? "gemini-3.5-flash-lite" : model.Trim());
         var search = new NaturalSearchWindow(viewModel, gemini) { Owner = this };
+        ThemeService.TrackWindow(search);
         if (search.ShowDialog() == true && search.Criteria is { } criteria)
         {
             await viewModel.ApplyNaturalSearchAsync(criteria);
@@ -105,6 +163,7 @@ public partial class MainWindow : Window
         {
             var upload = new DocumentUploadWindow(new PaperlessClient(uploadHttpClient), connection.Server,
                 connection.Token, viewModel) { Owner = this };
+            ThemeService.TrackWindow(upload);
             upload.ShowDialog();
             await viewModel.FinishUploadAsync(upload.Pending, upload.IsCompleted);
         }
@@ -115,6 +174,7 @@ public partial class MainWindow : Window
         if (viewModel.GetActiveConnection() is { } connection)
         {
             var manager = new TagManagerWindow(client, connection.Server, connection.Token) { Owner = this };
+            ThemeService.TrackWindow(manager);
             manager.ShowDialog();
             if (manager.TagsChanged)
             {
@@ -125,6 +185,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        downloadLifetime.Cancel();
+        downloadLifetime.Dispose();
         viewModel.Dispose();
         geminiHttpClient.Dispose();
         uploadHttpClient.Dispose();

@@ -25,6 +25,10 @@
     <sys:String x:Key="DocumentCardsName">Document cards</sys:String>
     <sys:String x:Key="ClosePreviewButton">Close</sys:String>
     <sys:String x:Key="ClosePreviewName">Close preview</sys:String>
+    <sys:String x:Key="PreviewDownloadButton">Download document</sys:String>
+    <sys:String x:Key="PreviewDownloadFilter">All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="PreviewDownloadTimeout">The document download did not finish in time.</sys:String>
+    <sys:String x:Key="PreviewSaveDownloadFailed">The document was not saved. Check your connection and the destination, then try again.</sys:String>
     <sys:String x:Key="PreviewHeading">Document preview</sys:String>
     <sys:String x:Key="PreviewZoomName">Preview zoom</sys:String>
     <sys:String x:Key="PreviewFitWidth">Fit width</sys:String>
@@ -155,6 +159,7 @@
     <sys:String x:Key="TagServerNoResponse">The server took too long to respond.</sys:String>
     <sys:String x:Key="TagServerUnavailable">The Paperless server is unavailable.</sys:String>
     <sys:String x:Key="TagAccessDenied">You do not have permission to perform this tag action.</sys:String>
+    <sys:String x:Key="TagRejectedWithDetail">The server rejected the tag. Reason: {0}</sys:String>
     <sys:String x:Key="TagRejected">The server rejected the tag. Check its name and color, and make sure the name is available.</sys:String>
     <sys:String x:Key="TagNotFound">The tag is no longer available. Refresh the list.</sys:String>
     <sys:String x:Key="TagRequestFailed">The server could not complete the tag action. Try again.</sys:String>
@@ -164,7 +169,8 @@
     <sys:String x:Key="NaturalSearchHeading">Natural language search</sys:String>
     <sys:String x:Key="NaturalQueryLabel">_Query</sys:String>
     <sys:String x:Key="NaturalInterpretButton">_Interpret</sys:String>
-    <sys:String x:Key="NaturalExample">Example: “Find invoices from June 2025.”</sys:String>
+    <sys:String x:Key="NaturalExampleAction">Try example</sys:String>
+    <sys:String x:Key="NaturalExample">Find invoices from June 2025.</sys:String>
     <sys:String x:Key="NaturalFiltersHeading">Suggested filters</sys:String>
     <sys:String x:Key="NaturalFromLabel">Date _from (YYYY-MM-DD)</sys:String>
     <sys:String x:Key="NaturalToLabel">Date _to (YYYY-MM-DD)</sys:String>

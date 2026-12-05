@@ -14,7 +14,7 @@
     </Window.Resources>
 
     <StackPanel Margin="24">
-        <TextBlock FontSize="25" FontWeight="SemiBold" Text="{DynamicResource NaturalSearchHeading}" />
+        <TextBlock FontSize="25" FontWeight="SemiBold" Text="{DynamicResource NaturalSearchHeading}" Foreground="{DynamicResource AccentTextBrush}" />
         <TextBlock Text="{DynamicResource NaturalInterpreterLabel}" Margin="0,14,0,6" />
         <StackPanel Orientation="Horizontal" IsEnabled="{Binding CanEditQuery}">
             <RadioButton Content="{DynamicResource NaturalGeminiOption}" IsChecked="{Binding UseGemini, Mode=TwoWay}"
@@ -36,8 +36,14 @@
                 </TextBox.InputBindings>
             </TextBox>
         </DockPanel>
-        <TextBlock Text="{DynamicResource NaturalExample}" Foreground="{DynamicResource MutedTextBrush}"
-                   TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,6,0,0">
+            <Hyperlink Click="UseExample_Click" IsEnabled="{Binding CanEditQuery}"
+                       Foreground="{DynamicResource AccentTextBrush}">
+                <Run Text="{DynamicResource NaturalExampleAction}" />
+            </Hyperlink>
+            <Run Text="&#160;&#160;" />
+            <Run Text="{DynamicResource NaturalExample}" />
+        </TextBlock>
         <ProgressBar Height="3" Margin="0,10,0,0" IsIndeterminate="True"
                      Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibility}}"
                      AutomationProperties.Name="{DynamicResource NaturalInterpreting}" />
@@ -46,7 +52,7 @@
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5"
                 Visibility="{Binding HasInterpretation, Converter={StaticResource BooleanToVisibility}}">
             <StackPanel>
-                <TextBlock Text="{DynamicResource NaturalFiltersHeading}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <TextBlock Text="{DynamicResource NaturalFiltersHeading}" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" Margin="0,0,0,8" />
                 <Label Content="{DynamicResource KeywordLabel}" Target="{Binding ElementName=InterpretedText}" />
                 <TextBox x:Name="InterpretedText" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"
                          MinHeight="32" Padding="8,4" VerticalContentAlignment="Center" />

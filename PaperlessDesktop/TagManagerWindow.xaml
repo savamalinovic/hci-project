@@ -30,7 +30,7 @@
                         <Button Content="{DynamicResource NewTagButton}" IsEnabled="{Binding CanEdit}" Click="NewTag_Click"
                                 Style="{StaticResource DialogButton}" Margin="6,0,0,0" />
                     </StackPanel>
-                    <TextBlock Text="{DynamicResource TagsColumn}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource TagsColumn}" Foreground="{DynamicResource AccentTextBrush}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <DataGrid ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag, Mode=TwoWay}"
                           IsEnabled="{Binding CanEdit}" IsReadOnly="True" AutoGenerateColumns="False"
@@ -54,7 +54,7 @@
             <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1" CornerRadius="8" Padding="16" IsEnabled="{Binding CanEdit}">
                 <StackPanel>
-                    <TextBlock Text="{Binding EditorTitle}" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="{Binding EditorTitle}" Foreground="{DynamicResource AccentTextBrush}" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12" />
                     <Label Content="{DynamicResource NameLabel}" Target="{Binding ElementName=NameInput}" Padding="0,0,0,5" />
                     <TextBox x:Name="NameInput" Text="{Binding NameInput, UpdateSourceTrigger=PropertyChanged}"
                              MinHeight="34" Padding="8,4" VerticalContentAlignment="Center" />

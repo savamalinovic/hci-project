@@ -18,6 +18,12 @@ public partial class NaturalSearchWindow : Window
 
     internal DocumentSearchCriteria? Criteria { get; private set; }
 
+    private void UseExample_Click(object sender, RoutedEventArgs e)
+    {
+        viewModel.Query = LocalizationService.Text("NaturalExample");
+        NaturalQuery.Focus();
+    }
+
     private void Apply_Click(object sender, RoutedEventArgs e)
     {
         if (viewModel.TryGetCriteria(out var criteria))

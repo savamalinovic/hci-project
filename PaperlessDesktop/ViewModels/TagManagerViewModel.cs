@@ -239,6 +239,10 @@ internal sealed class TagManagerViewModel : ObservableViewModel, IDisposable
         {
             SetUnconfirmedResult(operation, "TagServerNoResponse");
         }
+        catch (TagValidationException exception)
+        {
+            SetNotice(new("TagRejectedWithDetail", exception.Message));
+        }
         catch (HttpRequestException exception) when (exception.StatusCode is null || (int)exception.StatusCode >= 500)
         {
             SetUnconfirmedResult(operation, "TagServerUnavailable");

@@ -25,6 +25,10 @@
     <sys:String x:Key="DocumentCardsName">Kartice dokumenata</sys:String>
     <sys:String x:Key="ClosePreviewButton">Zatvori</sys:String>
     <sys:String x:Key="ClosePreviewName">Zatvori pregled</sys:String>
+    <sys:String x:Key="PreviewDownloadButton">Preuzmi dokument</sys:String>
+    <sys:String x:Key="PreviewDownloadFilter">Svi fajlovi (*.*)|*.*</sys:String>
+    <sys:String x:Key="PreviewDownloadTimeout">Preuzimanje dokumenta nije završeno na vrijeme.</sys:String>
+    <sys:String x:Key="PreviewSaveDownloadFailed">Dokument nije sačuvan. Provjerite vezu i mjesto čuvanja, pa pokušajte ponovo.</sys:String>
     <sys:String x:Key="PreviewHeading">Pregled dokumenta</sys:String>
     <sys:String x:Key="PreviewZoomName">Zum pregleda</sys:String>
     <sys:String x:Key="PreviewFitWidth">Prilagodi širini</sys:String>
@@ -155,6 +159,7 @@
     <sys:String x:Key="TagServerNoResponse">Server nije odgovorio na vrijeme.</sys:String>
     <sys:String x:Key="TagServerUnavailable">Paperless server nije dostupan.</sys:String>
     <sys:String x:Key="TagAccessDenied">Nemate dozvolu za ovu radnju nad tagovima.</sys:String>
+    <sys:String x:Key="TagRejectedWithDetail">Server nije prihvatio tag. Razlog: {0}</sys:String>
     <sys:String x:Key="TagRejected">Server nije prihvatio tag. Provjerite naziv, boju i postoji li već tag s tim nazivom.</sys:String>
     <sys:String x:Key="TagNotFound">Tag više nije dostupan. Osvježite listu.</sys:String>
     <sys:String x:Key="TagRequestFailed">Server nije mogao izvršiti radnju nad tagovima. Pokušajte ponovo.</sys:String>
@@ -164,7 +169,8 @@
     <sys:String x:Key="NaturalSearchHeading">Pretraga prirodnim jezikom</sys:String>
     <sys:String x:Key="NaturalQueryLabel">_Upit</sys:String>
     <sys:String x:Key="NaturalInterpretButton">_Protumači</sys:String>
-    <sys:String x:Key="NaturalExample">Primjer: „Nađi račune iz juna 2025.“</sys:String>
+    <sys:String x:Key="NaturalExampleAction">Probaj primjer</sys:String>
+    <sys:String x:Key="NaturalExample">Nađi račune iz juna 2025.</sys:String>
     <sys:String x:Key="NaturalFiltersHeading">Predloženi filteri</sys:String>
     <sys:String x:Key="NaturalFromLabel">Datum _od (GGGG-MM-DD)</sys:String>
     <sys:String x:Key="NaturalToLabel">Datum d_o (GGGG-MM-DD)</sys:String>

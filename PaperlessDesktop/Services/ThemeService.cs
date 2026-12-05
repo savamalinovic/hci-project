@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 
 namespace PaperlessDesktop.Services;
@@ -8,6 +10,13 @@ internal static class ThemeService
     public const string DefaultAccentColor = "#17664F";
 
     private static readonly Uri StylesSource = new("/PaperlessDesktop;component/Themes/ThemeResources.xaml", UriKind.Relative);
+
+    private const int CaptionColorAttribute = 35;
+    private const int CaptionTextColorAttribute = 36;
+    private const uint DefaultCaptionColor = 0xFFFFFFFF;
+
+    public static void TrackWindow(Window window) =>
+        window.SourceInitialized += (_, _) => ApplyCaptionColors(window);
 
     public static bool TryNormalizeAccent(string? value, out string normalized)
     {
@@ -27,18 +36,25 @@ internal static class ThemeService
         TryNormalizeAccent(accentColor, out var normalized);
 
         var accent = ParseColor(normalized);
+        var window = ParseColor(isDark ? "#141C18" : "#F4F6F5");
+        var alternateSurface = ParseColor(isDark ? "#223029" : "#F7FAF8");
         var surface = ParseColor(isDark ? "#1D2923" : "#FFFFFF");
         var text = ParseColor(isDark ? "#E5F2EB" : "#182722");
         var onAccent = Contrast(accent, Colors.White) >= Contrast(accent, Colors.Black) ? Colors.White : Colors.Black;
         var accentShade = onAccent == Colors.White ? Colors.Black : Colors.White;
-        var focus = VisibleAccent(accent, surface, text);
-        var selection = Mix(surface, focus, isDark ? 0.20 : 0.16);
+        var focus = VisibleAccent(accent, surface, text, 3.2);
+        var accentText = VisibleAccent(accent, isDark ? alternateSurface : window, text, 4.5);
+        var selection = Mix(surface, focus, isDark ? 0.36 : 0.29);
+        if (Contrast(selection, text) < 4.5)
+        {
+            selection = Mix(surface, selection, 0.7);
+        }
 
         var palette = new ResourceDictionary
         {
-            ["WindowBackgroundBrush"] = Brush(isDark ? "#141C18" : "#F4F6F5"),
+            ["WindowBackgroundBrush"] = Brush(window),
             ["SurfaceBrush"] = Brush(surface),
-            ["SurfaceAltBrush"] = Brush(isDark ? "#223029" : "#F7FAF8"),
+            ["SurfaceAltBrush"] = Brush(alternateSurface),
             ["TextBrush"] = Brush(text),
             ["MutedTextBrush"] = Brush(isDark ? "#B6C9C0" : "#39574B"),
             ["BorderBrush"] = Brush(isDark ? "#385045" : "#D9E3DE"),
@@ -46,6 +62,7 @@ internal static class ThemeService
             ["HoverBrush"] = Brush(isDark ? "#2B4035" : "#E8F0EC"),
             ["DisabledBackgroundBrush"] = Brush(isDark ? "#28362E" : "#E7EEE9"),
             ["DisabledTextBrush"] = Brush(isDark ? "#A3B7AC" : "#586E62"),
+            ["AccentTextBrush"] = Brush(accentText),
             ["AccentBrush"] = Brush(accent),
             ["AccentHoverBrush"] = Brush(Mix(accent, accentShade, 0.14)),
             ["OnAccentBrush"] = Brush(onAccent),
@@ -76,7 +93,40 @@ internal static class ThemeService
         {
             theme.MergedDictionaries[0] = palette;
         }
+
+        foreach (Window openWindow in application.Windows)
+        {
+            ApplyCaptionColors(openWindow);
+        }
     }
+
+    private static void ApplyCaptionColors(Window window)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) ||
+            window.TryFindResource("AccentBrush") is not SolidColorBrush accent ||
+            window.TryFindResource("OnAccentBrush") is not SolidColorBrush onAccent)
+        {
+            return;
+        }
+
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var caption = SystemParameters.HighContrast ? DefaultCaptionColor : ToColorRef(accent.Color);
+        var captionText = SystemParameters.HighContrast ? DefaultCaptionColor : ToColorRef(onAccent.Color);
+        if (DwmSetWindowAttribute(handle, CaptionColorAttribute, in caption, sizeof(uint)) >= 0)
+        {
+            DwmSetWindowAttribute(handle, CaptionTextColorAttribute, in captionText, sizeof(uint));
+        }
+    }
+
+    private static uint ToColorRef(Color color) => (uint)(color.R | color.G << 8 | color.B << 16);
+
+    [DllImport("dwmapi.dll", ExactSpelling = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, in uint value, int size);
 
     private static Color ParseColor(string hex) => (Color)ColorConverter.ConvertFromString(hex);
 
@@ -89,13 +139,13 @@ internal static class ThemeService
         return brush;
     }
 
-    private static Color VisibleAccent(Color accent, Color surface, Color text)
+    private static Color VisibleAccent(Color accent, Color surface, Color text, double minimumContrast)
     {
-        // Blend toward the theme text color until borders stay visible on the theme surface.
+        // Blend toward the theme text color until the accent has enough contrast on the theme surface.
         for (int step = 0; step < 10; step++)
         {
             var candidate = Mix(accent, text, step / 10.0);
-            if (Contrast(candidate, surface) >= 3.2)
+            if (Contrast(candidate, surface) >= minimumContrast)
             {
                 return candidate;
             }

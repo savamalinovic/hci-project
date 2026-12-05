@@ -160,6 +160,51 @@ public sealed class PaperlessClient(HttpClient httpClient)
         CancellationToken cancellationToken = default) =>
         GetJsonAsync<PaperlessDocument>(server, token, GetDocumentResource(documentId), null, cancellationToken);
 
+    internal async Task<HttpResponseMessage> OpenDocumentDownloadAsync(
+        Uri server, string token, int documentId, CancellationToken cancellationToken)
+    {
+        using var request = CreateRequest(HttpMethod.Get, server, token,
+            GetDocumentResource(documentId) + "/download", "original=true", "*/*");
+        var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            .ConfigureAwait(false);
+        if (response.IsSuccessStatusCode)
+        {
+            return response;
+        }
+
+        using (response)
+        {
+            EnsureSuccess(response);
+            return response;
+        }
+    }
+
+    internal static async Task SaveDocumentDownloadAsync(
+        HttpContent content, string path, CancellationToken cancellationToken)
+    {
+        var temporary = Path.Combine(Path.GetDirectoryName(path)!, $".paperless-{Guid.NewGuid():N}.tmp");
+        try
+        {
+            await using (var destination = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, 65536, FileOptions.Asynchronous))
+            {
+                await content.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+                if (destination.Length == 0 ||
+                    content.Headers.ContentLength is long expectedLength && destination.Length != expectedLength)
+                {
+                    throw new InvalidDataException("Paperless returned an incomplete document.");
+                }
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
     public async Task<PaperlessDocumentPreview> GetDocumentPreviewAsync(
         Uri server,
         string token,
@@ -381,8 +426,56 @@ public sealed class PaperlessClient(HttpClient httpClient)
         }
 
         using var request = CreateRequest(method, server, token, resource, null);
-        request.Content = JsonContent.Create(fields);
-        return await SendJsonAsync<PaperlessTag>(request, cancellationToken).ConfigureAwait(false);
+        // Send buffered JSON so the server receives a Content-Length for the tag data.
+        request.Content = new StringContent(JsonSerializer.Serialize(fields), Encoding.UTF8, "application/json");
+        using var response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.Conflict)
+        {
+            var detail = await ReadTagValidationDetailAsync(response.Content, cancellationToken).ConfigureAwait(false);
+            if (detail is not null)
+            {
+                throw new TagValidationException(detail);
+            }
+        }
+
+        EnsureSuccess(response);
+        return await response.Content.ReadFromJsonAsync<PaperlessTag>(cancellationToken).ConfigureAwait(false)
+            ?? throw new JsonException("Paperless returned an empty JSON response.");
+    }
+
+    private static async Task<string?> ReadTagValidationDetailAsync(
+        HttpContent content, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var errors = await content.ReadFromJsonAsync<JsonElement>(cancellationToken).ConfigureAwait(false);
+            if (errors.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var field in new[] { "name", "color", "error", "non_field_errors", "detail" })
+                {
+                    if (!errors.TryGetProperty(field, out var error))
+                    {
+                        continue;
+                    }
+
+                    if (error.ValueKind == JsonValueKind.Array && error.GetArrayLength() > 0)
+                    {
+                        error = error[0];
+                    }
+
+                    if (error.ValueKind == JsonValueKind.String && error.GetString()?.Trim() is { Length: > 0 } detail)
+                    {
+                        return detail.Length <= 240 ? detail : detail[..240] + "…";
+                    }
+                }
+            }
+        }
+        catch (Exception error) when (error is JsonException or NotSupportedException)
+        {
+            // Older servers or proxies may return an HTML error page.
+        }
+
+        return null;
     }
 
     private async Task<IReadOnlyDictionary<int, string>> GetNamesAsync(
@@ -606,3 +699,5 @@ public sealed class PaperlessClient(HttpClient httpClient)
         public string? Result { get; init; }
     }
 }
+
+internal sealed class TagValidationException(string message) : HttpRequestException(message);
